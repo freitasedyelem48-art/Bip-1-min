@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apito a Cada Minuto</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; margin: 5px; }
+    #status { margin-top: 20px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Apito a Cada 1 Minuto</h1>
+  <button id="playBtn">▶ Play</button>
+  <button id="stopBtn">⏹ Stop</button>
+  <div id="status">Parado</div>  <script>
+    let intervalId;
+    let count = 0;
+    let maxCount = 45; // 45 minutos
+    let isRunning = false;
+
+    function beep() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(1000, ctx.currentTime);
+
+      gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.3); // 0.3s apito
+    }
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (isRunning) return;
+      isRunning = true;
+      count = 0;
+      document.getElementById("status").innerText = "Rodando por 45 minutos...";
+
+      beep(); // apita no início
+      intervalId = setInterval(() => {
+        count++;
+        if (count >= maxCount) {
+          clearInterval(intervalId);
+          isRunning = false;
+          document.getElementById("status").innerText = "Concluído!";
+        } else {
+          beep();
+          document.getElementById("status").innerText = `Apitos restantes: ${maxCount - count}`;
+        }
+      }, 60000); // 60.000 ms = 1 min
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      clearInterval(intervalId);
+      isRunning = false;
+      document.getElementById("status").innerText = "Parado";
+    });
+  </script></body>
+</html>
